@@ -5,37 +5,18 @@ import com.google.firebase.database.*
 
 class CourseRepoImpl : CourseRepo {
 
-    private val database: FirebaseDatabase = FirebaseDatabase.getInstance()
+    private val database = FirebaseDatabase.getInstance()
     private val ref: DatabaseReference = database.getReference("courses")
 
-    override fun addCourse(
-        course: CourseModel,
-        callback: (Boolean, String) -> Unit
-    ) {
-        val courseId = ref.push().key ?: return
-        course.courseId = courseId
-
-        ref.child(courseId).setValue(course)
-            .addOnCompleteListener {
-                if (it.isSuccessful) {
-                    callback(true, "Course added successfully")
-                } else {
-                    callback(false, it.exception?.message ?: "Error")
-                }
-            }
-    }
-
-    override fun getAllCourses(
-        callback: (Boolean, String, List<CourseModel>?) -> Unit
-    ) {
+    override fun getAllCourses(callback: (Boolean, String, List<CourseModel>?) -> Unit) {
         ref.addListenerForSingleValueEvent(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
-                val courseList = mutableListOf<CourseModel>()
+                val list = mutableListOf<CourseModel>()
                 for (child in snapshot.children) {
                     val course = child.getValue(CourseModel::class.java)
-                    course?.let { courseList.add(it) }
+                    course?.let { list.add(it) }
                 }
-                callback(true, "Success", courseList)
+                callback(true, "Fetched successfully", list)
             }
 
             override fun onCancelled(error: DatabaseError) {
@@ -46,30 +27,25 @@ class CourseRepoImpl : CourseRepo {
 
     override fun updateCourse(
         courseId: String,
-        course: CourseModel,
+        updatedCourse: CourseModel,
         callback: (Boolean, String) -> Unit
     ) {
-        ref.child(courseId).updateChildren(course.toMap())
-            .addOnCompleteListener {
-                if (it.isSuccessful) {
-                    callback(true, "Course updated")
-                } else {
-                    callback(false, it.exception?.message ?: "Error")
-                }
-            }
+        ref.child(courseId).setValue(updatedCourse)
+            .addOnSuccessListener { callback(true, "Updated successfully") }
+            .addOnFailureListener { callback(false, it.message ?: "Update failed") }
     }
 
-    override fun deleteCourse(
-        courseId: String,
-        callback: (Boolean, String) -> Unit
-    ) {
+    override fun addCourse(course: CourseModel, callback: (Boolean, String) -> Unit) {
+        val id = ref.push().key ?: ""
+        course.courseId = id
+        ref.child(id).setValue(course)
+            .addOnSuccessListener { callback(true, "Added successfully") }
+            .addOnFailureListener { callback(false, it.message ?: "Add failed") }
+    }
+
+    override fun deleteCourse(courseId: String, callback: (Boolean, String) -> Unit) {
         ref.child(courseId).removeValue()
-            .addOnCompleteListener {
-                if (it.isSuccessful) {
-                    callback(true, "Course deleted")
-                } else {
-                    callback(false, it.exception?.message ?: "Error")
-                }
-            }
+            .addOnSuccessListener { callback(true, "Deleted successfully") }
+            .addOnFailureListener { callback(false, it.message ?: "Delete failed") }
     }
 }

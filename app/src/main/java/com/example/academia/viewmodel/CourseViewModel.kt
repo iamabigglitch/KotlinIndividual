@@ -1,25 +1,35 @@
 package com.example.academia.viewmodel
 
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.example.academia.model.CourseModel
 import com.example.academia.repository.CourseRepo
-import com.example.academia.repository.CourseRepoImpl
 
-class CourseViewModel(
-    private val repo: CourseRepo = CourseRepoImpl()
-) : ViewModel() {
+class CourseViewModel(val repo: CourseRepo) : ViewModel() {
 
-    // Fetch all courses
-    fun getAllCourses(callback: (Boolean, String, List<CourseModel>?) -> Unit) {
-        repo.getAllCourses(callback)
+    private val _courseList = MutableLiveData<List<CourseModel>?>()
+    val courseList: MutableLiveData<List<CourseModel>?> get() = _courseList
+
+    private val _loading = MutableLiveData<Boolean>()
+    val loading: MutableLiveData<Boolean> get() = _loading
+
+    fun getAllCourses() {
+        _loading.postValue(true)
+        repo.getAllCourses { success, _, data ->
+            _loading.postValue(false)
+            _courseList.postValue(if (success) data else emptyList())
+        }
     }
 
-    // Update a course (optional, for teachers)
-    fun updateCourse(
-        courseId: String,
-        updatedCourse: CourseModel,
-        callback: (Boolean, String) -> Unit
-    ) {
-        repo.updateCourse(courseId, updatedCourse, callback)
+    fun addCourse(course: CourseModel, callback: (Boolean, String) -> Unit) {
+        repo.addCourse(course, callback)
+    }
+
+    fun updateCourse(courseId: String, course: CourseModel, callback: (Boolean, String) -> Unit) {
+        repo.updateCourse(courseId, course, callback)
+    }
+
+    fun deleteCourse(courseId: String, callback: (Boolean, String) -> Unit) {
+        repo.deleteCourse(courseId, callback)
     }
 }

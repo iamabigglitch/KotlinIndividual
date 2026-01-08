@@ -5,37 +5,18 @@ import com.google.firebase.database.*
 
 class TaskRepoImpl : TaskRepo {
 
-    private val database: FirebaseDatabase = FirebaseDatabase.getInstance()
+    private val database = FirebaseDatabase.getInstance()
     private val ref: DatabaseReference = database.getReference("tasks")
 
-    override fun addTask(
-        task: TaskModel,
-        callback: (Boolean, String) -> Unit
-    ) {
-        val taskId = ref.push().key ?: return
-        task.taskId = taskId
-
-        ref.child(taskId).setValue(task)
-            .addOnCompleteListener {
-                if (it.isSuccessful) {
-                    callback(true, "Task added successfully")
-                } else {
-                    callback(false, it.exception?.message ?: "Error")
-                }
-            }
-    }
-
-    override fun getAllTasks(
-        callback: (Boolean, String, List<TaskModel>?) -> Unit
-    ) {
+    override fun getAllTasks(callback: (Boolean, String, List<TaskModel>?) -> Unit) {
         ref.addListenerForSingleValueEvent(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
-                val taskList = mutableListOf<TaskModel>()
+                val list = mutableListOf<TaskModel>()
                 for (child in snapshot.children) {
                     val task = child.getValue(TaskModel::class.java)
-                    task?.let { taskList.add(it) }
+                    task?.let { list.add(it) }
                 }
-                callback(true, "Success", taskList)
+                callback(true, "Fetched successfully", list)
             }
 
             override fun onCancelled(error: DatabaseError) {
@@ -44,32 +25,23 @@ class TaskRepoImpl : TaskRepo {
         })
     }
 
-    override fun updateTask(
-        taskId: String,
-        task: TaskModel,
-        callback: (Boolean, String) -> Unit
-    ) {
-        ref.child(taskId).updateChildren(task.toMap())
-            .addOnCompleteListener {
-                if (it.isSuccessful) {
-                    callback(true, "Task updated")
-                } else {
-                    callback(false, it.exception?.message ?: "Error")
-                }
-            }
+    override fun updateTask(taskId: String, updatedTask: TaskModel, callback: (Boolean, String) -> Unit) {
+        ref.child(taskId).setValue(updatedTask)
+            .addOnSuccessListener { callback(true, "Updated successfully") }
+            .addOnFailureListener { callback(false, it.message ?: "Update failed") }
     }
 
-    override fun deleteTask(
-        taskId: String,
-        callback: (Boolean, String) -> Unit
-    ) {
+    override fun addTask(task: TaskModel, callback: (Boolean, String) -> Unit) {
+        val id = ref.push().key ?: ""
+        task.taskId = id
+        ref.child(id).setValue(task)
+            .addOnSuccessListener { callback(true, "Added successfully") }
+            .addOnFailureListener { callback(false, it.message ?: "Add failed") }
+    }
+
+    override fun deleteTask(taskId: String, callback: (Boolean, String) -> Unit) {
         ref.child(taskId).removeValue()
-            .addOnCompleteListener {
-                if (it.isSuccessful) {
-                    callback(true, "Task deleted")
-                } else {
-                    callback(false, it.exception?.message ?: "Error")
-                }
-            }
+            .addOnSuccessListener { callback(true, "Deleted successfully") }
+            .addOnFailureListener { callback(false, it.message ?: "Delete failed") }
     }
 }

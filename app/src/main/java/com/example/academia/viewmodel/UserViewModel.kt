@@ -25,9 +25,15 @@ class UserViewModel(val repo: UserRepo) : ViewModel() {
         ){
             repo.addUserToDatabase(userId,model,callback)
         }
-        fun updateProfile(    userId:String,
-                              model:UserModel,
-                              callback:(Boolean,String) -> Unit){}
+
+        fun updateProfile(
+        userId: String,
+        model: UserModel,
+        callback: (Boolean, String) -> Unit
+        ) {
+        repo.updateProfile(userId, model, callback)
+        }
+
         fun deleteAccount(userId:String,callback:(Boolean,String)->Unit){
             repo.deleteAccount(userId,callback)
         }

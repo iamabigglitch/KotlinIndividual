@@ -5,34 +5,10 @@ import com.google.firebase.database.*
 
 class AttendanceRepoImpl : AttendanceRepo {
 
-    private val database: FirebaseDatabase = FirebaseDatabase.getInstance()
+    private val database = FirebaseDatabase.getInstance()
     private val ref: DatabaseReference = database.getReference("attendance")
 
-    override fun addAttendance(
-        attendance: AttendanceModel,
-        callback: (Boolean, String) -> Unit
-    ) {
-        val attendanceId = ref.push().key
-        if (attendanceId == null) {
-            callback(false, "Failed to generate attendance ID")
-            return
-        }
-
-        attendance.attendanceId = attendanceId
-
-        ref.child(attendanceId).setValue(attendance)
-            .addOnCompleteListener {
-                if (it.isSuccessful) {
-                    callback(true, "Attendance added")
-                } else {
-                    callback(false, it.exception?.message ?: "Error")
-                }
-            }
-    }
-
-    override fun getAllAttendance(
-        callback: (Boolean, String, List<AttendanceModel>?) -> Unit
-    ) {
+    override fun getAllAttendance(callback: (Boolean, String, List<AttendanceModel>?) -> Unit) {
         ref.addListenerForSingleValueEvent(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 val list = mutableListOf<AttendanceModel>()
@@ -40,7 +16,7 @@ class AttendanceRepoImpl : AttendanceRepo {
                     val attendance = child.getValue(AttendanceModel::class.java)
                     attendance?.let { list.add(it) }
                 }
-                callback(true, "Success", list)
+                callback(true, "Fetched successfully", list)
             }
 
             override fun onCancelled(error: DatabaseError) {
@@ -51,31 +27,25 @@ class AttendanceRepoImpl : AttendanceRepo {
 
     override fun updateAttendance(
         attendanceId: String,
-        attendance: AttendanceModel,
+        updatedAttendance: AttendanceModel,
         callback: (Boolean, String) -> Unit
     ) {
-        ref.child(attendanceId)
-            .updateChildren(attendance.toMap())
-            .addOnCompleteListener {
-                if (it.isSuccessful) {
-                    callback(true, "Attendance updated")
-                } else {
-                    callback(false, it.exception?.message ?: "Error")
-                }
-            }
+        ref.child(attendanceId).setValue(updatedAttendance)
+            .addOnSuccessListener { callback(true, "Updated successfully") }
+            .addOnFailureListener { callback(false, it.message ?: "Update failed") }
     }
 
-    override fun deleteAttendance(
-        attendanceId: String,
-        callback: (Boolean, String) -> Unit
-    ) {
+    override fun deleteAttendance(attendanceId: String, callback: (Boolean, String) -> Unit) {
         ref.child(attendanceId).removeValue()
-            .addOnCompleteListener {
-                if (it.isSuccessful) {
-                    callback(true, "Attendance deleted")
-                } else {
-                    callback(false, it.exception?.message ?: "Error")
-                }
-            }
+            .addOnSuccessListener { callback(true, "Deleted successfully") }
+            .addOnFailureListener { callback(false, it.message ?: "Delete failed") }
+    }
+
+    override fun addAttendance(attendance: AttendanceModel, callback: (Boolean, String) -> Unit) {
+        val id = ref.push().key ?: ""
+        attendance.attendanceId = id
+        ref.child(id).setValue(attendance)
+            .addOnSuccessListener { callback(true, "Added successfully") }
+            .addOnFailureListener { callback(false, it.message ?: "Add failed") }
     }
 }

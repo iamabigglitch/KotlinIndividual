@@ -4,21 +4,29 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.example.academia.R
 import com.example.academia.ui.theme.AcademiaPrimary
+import com.example.academia.utils.SessionManager
+import com.example.academia.utils.UserRole
 
 class DashboardActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        // TEMP: hardcode role
+        SessionManager.userRole = UserRole.TEACHER // or STUDENT
 
         setContent {
             Dashboard()
@@ -32,6 +40,8 @@ class DashboardActivity : ComponentActivity() {
 
 fun Dashboard() {
     var selectedIndex by remember { mutableStateOf(0) }
+    val role = SessionManager.userRole
+    val context = LocalContext.current
 
     val navItems = listOf(
         NavItem("Home", R.drawable.baseline_home_24),
@@ -44,18 +54,31 @@ fun Dashboard() {
         topBar = {
             TopAppBar(
                 title = { Text("Academia") },
-                navigationIcon = {
-                    Icon(
-                        painter = painterResource(R.drawable.baseline_dehaze_24),
-                        contentDescription = "Menu",
-                        tint = Color.White
-                    )
-                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = AcademiaPrimary,
                     titleContentColor = Color.White
                 )
             )
+        },
+        floatingActionButton = {
+            when (selectedIndex) {
+                1 -> if (role == UserRole.TEACHER) {
+                    FloatingActionButton(
+                        onClick = { /* Open Add Course */ },
+                        containerColor = AcademiaPrimary
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = "Add Course", tint = Color.White)
+                    }
+                }
+                2 -> if (role == UserRole.TEACHER) {
+                    FloatingActionButton(
+                        onClick = { /* Open Add Task */ },
+                        containerColor = AcademiaPrimary
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = "Add Task", tint = Color.White)
+                    }
+                }
+            }
         },
         bottomBar = {
             NavigationBar(containerColor = AcademiaPrimary) {
@@ -63,7 +86,7 @@ fun Dashboard() {
                     NavigationBarItem(
                         icon = {
                             Icon(
-                                painter = painterResource(item.iconRes),
+                                painter = androidx.compose.ui.res.painterResource(item.iconRes),
                                 contentDescription = item.label,
                                 tint = Color.White
                             )
@@ -76,7 +99,11 @@ fun Dashboard() {
             }
         }
     ) { padding ->
-        Box(modifier = Modifier.padding(padding)) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
             when (selectedIndex) {
                 0 -> HomeScreen()
                 1 -> CourseScreen()

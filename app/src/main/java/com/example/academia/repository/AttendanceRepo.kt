@@ -15,7 +15,7 @@ interface AttendanceRepo {
 
     fun updateAttendance(
         attendanceId: String,
-        attendance: AttendanceModel,
+        updatedAttendance: AttendanceModel,
         callback: (Boolean, String) -> Unit
     )
 

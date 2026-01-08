@@ -1,25 +1,35 @@
 package com.example.academia.viewmodel
 
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.example.academia.model.TaskModel
 import com.example.academia.repository.TaskRepo
-import com.example.academia.repository.TaskRepoImpl
 
-class TaskViewModel(
-    private val repo: TaskRepo = TaskRepoImpl()
-) : ViewModel() {
+class TaskViewModel(val repo: TaskRepo) : ViewModel() {
 
-    // Fetch all tasks
-    fun getAllTasks(callback: (Boolean, String, List<TaskModel>?) -> Unit) {
-        repo.getAllTasks(callback)
+    private val _taskList = MutableLiveData<List<TaskModel>?>()
+    val taskList: MutableLiveData<List<TaskModel>?> get() = _taskList
+
+    private val _loading = MutableLiveData<Boolean>()
+    val loading: MutableLiveData<Boolean> get() = _loading
+
+    fun getAllTasks() {
+        _loading.postValue(true)
+        repo.getAllTasks { success, _, data ->
+            _loading.postValue(false)
+            _taskList.postValue(if (success) data else emptyList())
+        }
     }
 
-    // Update a task (optional, for teachers)
-    fun updateTask(
-        taskId: String,
-        updatedTask: TaskModel,
-        callback: (Boolean, String) -> Unit
-    ) {
-        repo.updateTask(taskId, updatedTask, callback)
+    fun addTask(task: TaskModel, callback: (Boolean, String) -> Unit) {
+        repo.addTask(task, callback)
+    }
+
+    fun updateTask(taskId: String, task: TaskModel, callback: (Boolean, String) -> Unit) {
+        repo.updateTask(taskId, task, callback)
+    }
+
+    fun deleteTask(taskId: String, callback: (Boolean, String) -> Unit) {
+        repo.deleteTask(taskId, callback)
     }
 }

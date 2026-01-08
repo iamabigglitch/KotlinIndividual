@@ -18,7 +18,7 @@ import com.example.academia.utils.UserRole
 @Composable
 @Preview
 
-fun AccountScreen() {
+fun MyAccountScreen() {
     val role = SessionManager.userRole
 
     Column(
