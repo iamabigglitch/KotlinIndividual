@@ -15,10 +15,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.academia.R
+import com.example.academia.repository.CourseRepo
+import com.example.academia.repository.CourseRepoImpl
+import com.example.academia.repository.TaskRepoImpl
+import com.example.academia.repository.UserRepoImpl
 import com.example.academia.ui.theme.AcademiaPrimary
 import com.example.academia.utils.SessionManager
 import com.example.academia.utils.UserRole
+import com.example.academia.viewmodel.CourseViewModel
+import com.example.academia.viewmodel.CourseViewModelFactory
+import com.example.academia.viewmodel.TaskViewModel
+import com.example.academia.viewmodel.TaskViewModelFactory
+import com.example.academia.viewmodel.UserViewModel
+import com.example.academia.viewmodel.UserViewModelFactory
 
 class DashboardActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,7 +53,15 @@ fun Dashboard() {
     var selectedIndex by remember { mutableStateOf(0) }
     val role = SessionManager.userRole
     val context = LocalContext.current
-
+    val userViewModel: UserViewModel = viewModel(
+        factory = UserViewModelFactory(UserRepoImpl())
+    )
+    val courseViewModel: CourseViewModel = viewModel(
+        factory = CourseViewModelFactory(CourseRepoImpl())
+    )
+    val taskViewModel: TaskViewModel=viewModel(
+        factory = TaskViewModelFactory(TaskRepoImpl())
+    )
     val navItems = listOf(
         NavItem("Home", R.drawable.baseline_home_24),
         NavItem("Course", R.drawable.baseline_menu_book_24),
@@ -105,10 +124,10 @@ fun Dashboard() {
                 .padding(padding)
         ) {
             when (selectedIndex) {
-                0 -> HomeScreen()
-                1 -> CourseScreen()
-                2 -> TaskScreen()
-//                3 -> MyAccountScreen()
+                0 -> HomeScreen(viewModeltask=taskViewModel, viewModelcourse = courseViewModel)
+                1 -> CourseScreen(viewModel = courseViewModel)
+                2 -> TaskScreen(viewModel=taskViewModel)
+                3 -> MyAccountScreen()
             }
         }
     }

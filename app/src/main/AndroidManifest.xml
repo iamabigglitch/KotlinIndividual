@@ -2,9 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-permission android:name="android.permission.INTERNET"/>
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
 
     <application
         android:allowBackup="true"
@@ -13,6 +13,16 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Academia">
+        <activity
+            android:name=".view.AddCourseActivity"
+            android:exported="false"
+            android:label="@string/title_activity_add_course"
+            android:theme="@style/Theme.Academia" />
+        <activity
+            android:name=".view.ui.theme.AddCourseActivity"
+            android:exported="false"
+            android:label="@string/title_activity_add_course"
+            android:theme="@style/Theme.Academia" />
         <activity
             android:name=".view.HomeScreen"
             android:exported="true"

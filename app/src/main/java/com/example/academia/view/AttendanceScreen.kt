@@ -18,19 +18,16 @@ import com.example.academia.model.AttendanceModel
 import com.example.academia.viewmodel.AttendanceViewModel
 
 @Composable
-@Preview
 
-fun AttendanceScreen() {
-    val viewModel = AttendanceViewModel()
+fun AttendanceScreen(viewModel: AttendanceViewModel) {
+
     val context = LocalContext.current
 
     var attendanceList by remember { mutableStateOf(listOf<AttendanceModel>()) }
 
     // Load attendance data
     LaunchedEffect(Unit) {
-        viewModel.getAllAttendance { success, _, list ->
-            if (success) attendanceList = list ?: listOf()
-        }
+        viewModel.getAllAttendance ()
     }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {

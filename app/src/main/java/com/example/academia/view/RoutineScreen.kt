@@ -15,17 +15,15 @@ import com.example.academia.model.RoutineModel
 import com.example.academia.viewmodel.RoutineViewModel
 
 @Composable
-@Preview
 
-fun RoutineScreen() {
-    val viewModel = RoutineViewModel()
+
+fun RoutineScreen(viewModel: RoutineViewModel) {
+
     var routineList by remember { mutableStateOf(listOf<RoutineModel>()) }
 
     // Load routine data
     LaunchedEffect(Unit) {
-        viewModel.getRoutine { list ->
-            routineList = list ?: listOf()
-        }
+        viewModel.getAllRoutines()
     }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {

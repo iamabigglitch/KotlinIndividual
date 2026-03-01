@@ -15,21 +15,13 @@ import com.example.academia.model.TaskModel
 import com.example.academia.viewmodel.TaskViewModel
 
 @Composable
-@Preview
 
-fun TaskScreen() {
-    val viewModel = TaskViewModel()
+fun TaskScreen(viewModel: TaskViewModel) {
     var taskList by remember { mutableStateOf(listOf<TaskModel>()) }
 
     // Load tasks
     LaunchedEffect(Unit) {
-        viewModel.getAllTasks { success, _, list ->
-            if (success && list != null) {
-                taskList = list
-            } else {
-                taskList = listOf()
-            }
-        }
+        viewModel.getAllTasks ()
     }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {

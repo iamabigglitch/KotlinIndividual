@@ -22,24 +22,18 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 @Composable
-@Preview
-
-fun HomeScreen() {
+fun HomeScreen(viewModeltask: TaskViewModel,viewModelcourse: CourseViewModel) {
     val context = LocalContext.current
-    val courseViewModel = CourseViewModel()
-    val taskViewModel = TaskViewModel()
+
 
     var courses by remember { mutableStateOf(listOf<CourseModel>()) }
     var tasks by remember { mutableStateOf(listOf<TaskModel>()) }
 
     // Load today's courses & tasks
     LaunchedEffect(Unit) {
-        courseViewModel.getAllCourses { success, _, list ->
-            courses = if (success && list != null) list else emptyList()
-        }
-        taskViewModel.getAllTasks { success, _, list ->
-            tasks = if (success && list != null) list else emptyList()
-        }
+      viewModelcourse.getAllCourses()
+
+        viewModeltask.getAllTasks ()
     }
 
     // Today's date

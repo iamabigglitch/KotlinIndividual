@@ -1,91 +1,97 @@
 package com.example.academia.viewmodel
 
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import com.example.academia.model.UserModel
 import com.example.academia.repository.UserRepo
 import com.google.firebase.auth.FirebaseUser
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
-class UserViewModel(val repo: UserRepo) : ViewModel() {
-        fun login(email:String,
-                  password:String,
-                  callback:(Boolean,String) -> Unit){
-            repo.login(email,password,callback)
-        }
-        fun register(
-            email:String,password:String,
-            callback: (Boolean, String,String) -> Unit
-        ){
-            repo.register(email,password,callback)
-        }
-        fun addUserToDatabase(
-            userId:String,
-            model: UserModel,
-            callback: (Boolean, String) -> Unit
-        ){
-            repo.addUserToDatabase(userId,model,callback)
-        }
+class UserViewModel(private val repo: UserRepo) : ViewModel() {
 
-        fun updateProfile(
-        userId: String,
-        model: UserModel,
-        callback: (Boolean, String) -> Unit
-        ) {
-        repo.updateProfile(userId, model, callback)
-        }
+    private val _user = MutableStateFlow<UserModel?>(null)
+    val user: StateFlow<UserModel?> get() = _user
 
-        fun deleteAccount(userId:String,callback:(Boolean,String)->Unit){
-            repo.deleteAccount(userId,callback)
-        }
-        private val _users = MutableLiveData<UserModel?>()
-        val users: MutableLiveData<UserModel?> get() = _users
-        private val _allUsers = MutableLiveData<List<UserModel>?>()
-        val allUsers : MutableLiveData<List<UserModel>?> get() = _allUsers
+    private val _allUsers = MutableStateFlow<List<UserModel>>(emptyList())
+    val allUsers: StateFlow<List<UserModel>> get() = _allUsers
 
-        private val _loading = MutableLiveData<Boolean>()
-        val loading : MutableLiveData<Boolean> get() = _loading
-        fun getUserById(userId:String){
-            _loading.postValue(true)
-            repo.getUserById(userId){
-                    success,msg,data->
-                if(success){
-                    _loading.postValue(false)
-                    _users.postValue(data)
-                }else{
-                    _loading.postValue(false)
-                    _users.postValue(null)
-                }
-            }
+    private val _loading = MutableStateFlow(false)
+    val loading: StateFlow<Boolean> get() = _loading
 
-        }
-        fun getAllUser(){
-            _loading.postValue(true)
-            repo.getAllUser {
-                    success,msg,data->
-                if(success){
-                    _loading.postValue(false)
-                    _allUsers.postValue(data)
-                }
-                else{
-                    _loading.postValue(false)
-                    _allUsers.postValue(data)
-                }
-            }
-        }
-        fun getCurrentUser() : FirebaseUser? {
-            return repo.getCurrentUser()
-        }
-        fun logOut(callback:(Boolean,String)-> Unit){
-            repo.logOut{
-                    success,msg->
-                if(success){
-                    _loading.postValue(false)
-                }
-            }
-        }
+    private val _errorMessage = MutableStateFlow<String?>(null)
+    val errorMessage: StateFlow<String?> get() = _errorMessage
 
-        fun Forgetpassword(email:String,callback:(Boolean,String)->Unit){
-            repo.Forgetpassword(email,callback)
-            }
+    fun login(email: String, password: String, callback: (Boolean, String) -> Unit) {
+        _loading.value = true
+        repo.login(email, password) { success, msg ->
+            _loading.value = false
+            callback(success, msg)
+        }
     }
 
+    fun register(email: String, password: String, callback: (Boolean, String, String) -> Unit) {
+        _loading.value = true
+        repo.register(email, password) { success, msg, uid ->
+            _loading.value = false
+            callback(success, msg, uid)
+        }
+    }
+
+    fun addUserToDatabase(userId: String, model: UserModel, callback: (Boolean, String) -> Unit) {
+        repo.addUserToDatabase(userId, model, callback)
+    }
+
+    fun updateProfile(userId: String, model: UserModel, callback: (Boolean, String) -> Unit) {
+        _loading.value = true
+        repo.updateProfile(userId, model) { success, msg ->
+            _loading.value = false
+            callback(success, msg)
+        }
+    }
+
+    fun deleteAccount(userId: String, callback: (Boolean, String) -> Unit) {
+        repo.deleteAccount(userId, callback)
+    }
+
+    fun getUserById(userId: String) {
+        _loading.value = true
+        repo.getUserById(userId) { success, msg, data ->
+            _loading.value = false
+            _user.value = if (success) data else null
+            if (!success) _errorMessage.value = msg
+        }
+    }
+
+    fun getAllUsers() {
+        _loading.value = true
+        repo.getAllUser { success, msg, data ->
+            _loading.value = false
+            _allUsers.value = if (success) data ?: emptyList() else emptyList()
+            if (!success) _errorMessage.value = msg
+        }
+    }
+
+    fun getCurrentUser(): FirebaseUser? = repo.getCurrentUser()
+
+    fun logOut(callback: (Boolean, String) -> Unit) {
+        repo.logOut { success, msg ->
+            if (success) _user.value = null
+            callback(success, msg)
+        }
+    }
+
+    fun forgotPassword(email: String, callback: (Boolean, String) -> Unit) {
+        repo.Forgetpassword(email, callback)
+    }
+}
+
+class UserViewModelFactory(private val repo: UserRepo) : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(UserViewModel::class.java)) {
+            @Suppress("UNCHECKED_CAST")
+            return UserViewModel(repo) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel: ${modelClass.name}")
+    }
+}
