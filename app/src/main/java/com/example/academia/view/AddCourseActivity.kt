@@ -22,31 +22,35 @@ import com.example.academia.viewmodel.CourseViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
+
+
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddCourseScreen(
     viewModel: CourseViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    existingCourse: CourseModel? = null  // if not null, we're in edit mode
 ) {
-    var subjectName by remember { mutableStateOf("") }
+    var subjectName by remember { mutableStateOf(existingCourse?.subjectName ?: "") }
+    var courseDescription by remember { mutableStateOf(existingCourse?.courseDescription ?: "") }
     var isLoading by remember { mutableStateOf(false) }
     val context = LocalContext.current
+
+    val isEditMode = existingCourse != null
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        "Add New Course",
+                        if (isEditMode) "Update Course" else "Add New Course",
                         style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 20.sp)
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back"
-                        )
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -92,31 +96,65 @@ fun AddCourseScreen(
                 )
             )
 
+            // Course Description Field
+            OutlinedTextField(
+                value = courseDescription,
+                onValueChange = { courseDescription = it },
+                label = { Text("Course Description") },
+                placeholder = { Text("Enter a brief description of the course") },
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(150.dp),
+                maxLines = 5,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = AcademiaPrimary,
+                    unfocusedBorderColor = AcademiaPrimary.copy(alpha = 0.5f),
+                    focusedLabelColor = AcademiaPrimary,
+                    cursorColor = AcademiaPrimary
+                )
+            )
+
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Submit Button
             Button(
                 onClick = {
                     if (subjectName.isBlank()) {
                         Toast.makeText(context, "Subject name cannot be empty", Toast.LENGTH_SHORT).show()
                         return@Button
                     }
+                    if (courseDescription.isBlank()) {
+                        Toast.makeText(context, "Course description cannot be empty", Toast.LENGTH_SHORT).show()
+                        return@Button
+                    }
 
                     isLoading = true
-
-                    val courseId = UUID.randomUUID().toString()
                     val date = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
 
-                    val course = CourseModel(
-                        courseId = courseId,
-                        subjectName = subjectName.trim(),
-                        date = date
-                    )
-
-                    viewModel.addCourse(course) { success, msg ->
-                        isLoading = false
-                        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-                        if (success) onBack()
+                    if (isEditMode) {
+                        // Update existing course
+                        val updatedCourse = existingCourse!!.copy(
+                            subjectName = subjectName.trim(),
+                            courseDescription = courseDescription.trim()
+                        )
+                        viewModel.updateCourse(existingCourse.courseId, updatedCourse) { success, msg ->
+                            isLoading = false
+                            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                            if (success) onBack()
+                        }
+                    } else {
+                        // Add new course
+                        val course = CourseModel(
+                            courseId = UUID.randomUUID().toString(),
+                            subjectName = subjectName.trim(),
+                            courseDescription = courseDescription.trim(),
+                            date = date
+                        )
+                        viewModel.addCourse(course) { success, msg ->
+                            isLoading = false
+                            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                            if (success) onBack()
+                        }
                     }
                 },
                 enabled = !isLoading,
@@ -131,12 +169,13 @@ fun AddCourseScreen(
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
             ) {
                 if (isLoading) {
-                    CircularProgressIndicator(
-                        color = Color.White,
-                        modifier = Modifier.size(24.dp)
-                    )
+                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
                 } else {
-                    Text("Add Course", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        if (isEditMode) "Update Course" else "Add Course",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         }

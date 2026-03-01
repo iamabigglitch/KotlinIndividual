@@ -79,26 +79,7 @@ fun Dashboard() {
                 )
             )
         },
-        floatingActionButton = {
-            when (selectedIndex) {
-                1 -> if (role == UserRole.TEACHER) {
-                    FloatingActionButton(
-                        onClick = { /* Open Add Course */ },
-                        containerColor = AcademiaPrimary
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = "Add Course", tint = Color.White)
-                    }
-                }
-                2 -> if (role == UserRole.TEACHER) {
-                    FloatingActionButton(
-                        onClick = { /* Open Add Task */ },
-                        containerColor = AcademiaPrimary
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = "Add Task", tint = Color.White)
-                    }
-                }
-            }
-        },
+
         bottomBar = {
             NavigationBar(containerColor = AcademiaPrimary) {
                 navItems.forEachIndexed { index, item ->

@@ -1,28 +1,23 @@
 package com.example.academia.view
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
-import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import android.widget.Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.academia.model.CourseModel
 import com.example.academia.ui.theme.AcademiaPrimary
@@ -32,37 +27,69 @@ import com.example.academia.viewmodel.CourseViewModel
 
 @Composable
 fun CourseScreen(viewModel: CourseViewModel) {
-    var showAddCourse by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val role = SessionManager.userRole
 
+    var showAddCourse by remember { mutableStateOf(false) }
+    var courseToEdit by remember { mutableStateOf<CourseModel?>(null) }
+
+    // Navigate to Add screen
     if (showAddCourse) {
+        AddCourseScreen(viewModel = viewModel, onBack = { showAddCourse = false })
+        return
+    }
+
+    // Navigate to Edit screen
+    if (courseToEdit != null) {
         AddCourseScreen(
             viewModel = viewModel,
-            onBack = { showAddCourse = false }
+            onBack = { courseToEdit = null },
+            existingCourse = courseToEdit
         )
         return
     }
 
     val courseList by viewModel.courseList.collectAsState()
+    var courseToDelete by remember { mutableStateOf<CourseModel?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.getAllCourses()
     }
 
+    // Delete Confirmation Dialog
+    if (courseToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { courseToDelete = null },
+            title = { Text("Delete Course") },
+            text = { Text("Are you sure you want to delete \"${courseToDelete!!.subjectName}\"?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.deleteCourse(courseToDelete!!.courseId) { success, msg ->
+                            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                        }
+                        courseToDelete = null
+                    }
+                ) {
+                    Text("Delete", color = Color.Red)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { courseToDelete = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
     Scaffold(
         floatingActionButton = {
-            // Only teachers can add courses
             if (role == UserRole.TEACHER) {
                 FloatingActionButton(
                     onClick = { showAddCourse = true },
                     containerColor = AcademiaPrimary
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = "Add Course",
-                        tint = Color.White
-                    )
+                    Icon(Icons.Default.Add, contentDescription = "Add Course", tint = Color.White)
                 }
             }
         }
@@ -85,7 +112,12 @@ fun CourseScreen(viewModel: CourseViewModel) {
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(courseList) { course ->
-                        CourseItem(course = course)
+                        CourseItem(
+                            course = course,
+                            role = role,
+                            onEditClick = { courseToEdit = course },
+                            onDeleteClick = { courseToDelete = course }
+                        )
                     }
                 }
             }
@@ -94,7 +126,12 @@ fun CourseScreen(viewModel: CourseViewModel) {
 }
 
 @Composable
-fun CourseItem(course: CourseModel) {
+fun CourseItem(
+    course: CourseModel,
+    role: UserRole?,
+    onEditClick: () -> Unit,
+    onDeleteClick: () -> Unit
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -102,17 +139,69 @@ fun CourseItem(course: CourseModel) {
         colors = CardDefaults.cardColors(containerColor = Color(0xFFD6ECFF))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
+
             Text(
                 text = course.subjectName,
                 style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             )
+
             Spacer(modifier = Modifier.height(4.dp))
+
+            if (course.courseDescription.isNotBlank()) {
+                Text(
+                    text = course.courseDescription,
+                    style = TextStyle(fontSize = 13.sp, color = Color.DarkGray)
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+            }
+
             Text(
                 text = "Created: ${course.date}",
                 style = TextStyle(fontSize = 12.sp, color = Color.Gray)
             )
+
+            // Show Edit/Delete only for Teachers
+            if (role == UserRole.TEACHER) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    // Edit Button
+                    OutlinedButton(
+                        onClick = onEditClick,
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = AcademiaPrimary),
+                        modifier = Modifier.height(36.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.Edit,
+                            contentDescription = "Edit",
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Edit", fontSize = 13.sp)
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    // Delete Button
+                    OutlinedButton(
+                        onClick = onDeleteClick,
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Red),
+                        modifier = Modifier.height(36.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = "Delete",
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Delete", fontSize = 13.sp)
+                    }
+                }
+            }
         }
     }
 }
-
-

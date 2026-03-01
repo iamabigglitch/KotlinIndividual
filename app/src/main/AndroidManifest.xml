@@ -14,6 +14,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Academia">
         <activity
+            android:name=".view.Addtask"
+            android:exported="false"
+            android:label="@string/title_activity_addtask"
+            android:theme="@style/Theme.Academia" />
+        <activity
             android:name=".view.AddCourseActivity"
             android:exported="false"
             android:label="@string/title_activity_add_course"
