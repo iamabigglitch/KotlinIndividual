@@ -50,13 +50,14 @@ class AuthNavigationInstrumentedTest {
             .assertIsDisplayed()
             .performTextInput("Test@123")
 
+
         // Fill re-enter password
         composeRule.onNodeWithTag("reg_reenter_field")
             .assertIsDisplayed()
             .performTextInput("Test@123")
 
         // Click signup button
-        composeRule.onNodeWithTag("reg_signup_button")
+        composeRule.onNodeWithTag("reg_signup_field")
             .assertIsDisplayed()
             .assertHasClickAction()
             .performClick()
