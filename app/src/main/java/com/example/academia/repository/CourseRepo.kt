@@ -1,5 +1,7 @@
 package com.example.academia.repository
 
+import android.content.Context
+import android.net.Uri
 import com.example.academia.model.CourseModel
 
 interface CourseRepo {
@@ -23,4 +25,7 @@ interface CourseRepo {
         courseId: String,
         callback: (Boolean, String) -> Unit
     )
+
+    fun uploadImage(context: Context, ImageUri: Uri, callback: (String?) -> Unit )
+    fun getFileNameUri (context: Context, uri: Uri): String?
 }

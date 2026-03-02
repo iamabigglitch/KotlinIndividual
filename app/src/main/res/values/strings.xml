@@ -11,4 +11,5 @@
     <string name="title_activity_home_screen">HomeScreen</string>
     <string name="title_activity_add_course">AddCourseActivity</string>
     <string name="title_activity_addtask">Addtask</string>
+    <string name="title_activity_about">AboutActivity</string>
 </resources>

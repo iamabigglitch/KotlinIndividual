@@ -13,12 +13,17 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.example.academia.model.CourseModel
 import com.example.academia.ui.theme.AcademiaPrimary
 import com.example.academia.utils.SessionManager
@@ -125,6 +130,7 @@ fun CourseScreen(viewModel: CourseViewModel) {
     }
 }
 
+
 @Composable
 fun CourseItem(
     course: CourseModel,
@@ -138,67 +144,73 @@ fun CourseItem(
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFFD6ECFF))
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-
-            Text(
-                text = course.subjectName,
-                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            if (course.courseDescription.isNotBlank()) {
-                Text(
-                    text = course.courseDescription,
-                    style = TextStyle(fontSize = 13.sp, color = Color.DarkGray)
+        Column {
+            // UPDATED: was imageUrl, now courseImage to match model
+            if (course.courseImage.isNotBlank()) {
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(course.courseImage)
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = "Course Image",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(160.dp)
+                        .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)),
+                    contentScale = ContentScale.Crop
                 )
-                Spacer(modifier = Modifier.height(4.dp))
             }
 
-            Text(
-                text = "Created: ${course.date}",
-                style = TextStyle(fontSize = 12.sp, color = Color.Gray)
-            )
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    text = course.subjectName,
+                    style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                )
 
-            // Show Edit/Delete only for Teachers
-            if (role == UserRole.TEACHER) {
-                Spacer(modifier = Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    // Edit Button
-                    OutlinedButton(
-                        onClick = onEditClick,
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = AcademiaPrimary),
-                        modifier = Modifier.height(36.dp)
+                Spacer(modifier = Modifier.height(4.dp))
+
+                if (course.courseDescription.isNotBlank()) {
+                    Text(
+                        text = course.courseDescription,
+                        style = TextStyle(fontSize = 13.sp, color = Color.DarkGray)
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
+
+                Text(
+                    text = "Created: ${course.date}",
+                    style = TextStyle(fontSize = 12.sp, color = Color.Gray)
+                )
+
+                if (role == UserRole.TEACHER) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
                     ) {
-                        Icon(
-                            Icons.Default.Edit,
-                            contentDescription = "Edit",
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Edit", fontSize = 13.sp)
-                    }
+                        OutlinedButton(
+                            onClick = onEditClick,
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = AcademiaPrimary),
+                            modifier = Modifier.height(36.dp)
+                        ) {
+                            Icon(Icons.Default.Edit, contentDescription = "Edit", modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Edit", fontSize = 13.sp)
+                        }
 
-                    Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
 
-                    // Delete Button
-                    OutlinedButton(
-                        onClick = onDeleteClick,
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Red),
-                        modifier = Modifier.height(36.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.Delete,
-                            contentDescription = "Delete",
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Delete", fontSize = 13.sp)
+                        OutlinedButton(
+                            onClick = onDeleteClick,
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Red),
+                            modifier = Modifier.height(36.dp)
+                        ) {
+                            Icon(Icons.Default.Delete, contentDescription = "Delete", modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Delete", fontSize = 13.sp)
+                        }
                     }
                 }
             }

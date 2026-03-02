@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -194,7 +195,8 @@ fun Loginpage() {
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(60.dp)
-                            .padding(horizontal = 20.dp),
+                            .testTag("LoginButton")
+                            .padding(horizontal = 20.dp, vertical = 10.dp),
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         // UI ENHANCEMENT: spinner while loading
@@ -216,7 +218,8 @@ fun Loginpage() {
                                 context.startActivity(intent)
                                 activity.finish()
                             }
-                            .padding(20.dp),
+                            .padding(20.dp)
+                            .testTag("go_to_signup"),
                         style = TextStyle(fontWeight = FontWeight.Bold)
                     )
                 }

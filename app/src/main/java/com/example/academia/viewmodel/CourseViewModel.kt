@@ -1,5 +1,7 @@
 package com.example.academia.viewmodel
 
+import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.academia.model.CourseModel
@@ -52,6 +54,14 @@ class CourseViewModel(private val repo: CourseRepo) : ViewModel() {
             }
             callback(success, msg)
         }
+    }
+    fun uploadImage(
+        context: Context,
+        imageUri: Uri,
+        callback: (String?) -> Unit
+
+    ){
+        repo.uploadImage(context,imageUri,callback)
     }
 }
 

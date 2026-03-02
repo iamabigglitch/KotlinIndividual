@@ -66,7 +66,7 @@ fun Dashboard() {
         NavItem("Home", R.drawable.baseline_home_24),
         NavItem("Course", R.drawable.baseline_menu_book_24),
         NavItem("Task", R.drawable.baseline_add_task_24),
-        NavItem("Profile", R.drawable.baseline_account_circle_24)
+        NavItem("About", R.drawable.baseline_account_circle_24)
     )
 
     Scaffold(
@@ -108,7 +108,7 @@ fun Dashboard() {
                 0 -> HomeScreen(viewModeltask=taskViewModel, viewModelcourse = courseViewModel)
                 1 -> CourseScreen(viewModel = courseViewModel)
                 2 -> TaskScreen(viewModel=taskViewModel)
-                3 -> MyAccountScreen()
+                3 -> AboutScreen()
             }
         }
     }

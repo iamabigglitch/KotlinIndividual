@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -133,7 +134,7 @@ fun RegistrationPage() {
                     label = { Text("Username") },
                     shape = RoundedCornerShape(15.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                    modifier = Modifier.fillMaxWidth().height(60.dp),
+                    modifier = Modifier.fillMaxWidth().height(60.dp).testTag("reg_username_field"),
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = AcademiaPrimary.copy(alpha = 0.08f),
                         unfocusedContainerColor = Color.White,
@@ -152,7 +153,7 @@ fun RegistrationPage() {
                     label = { Text("Email") },
                     shape = RoundedCornerShape(15.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                    modifier = Modifier.fillMaxWidth().height(60.dp),
+                    modifier = Modifier.fillMaxWidth().height(60.dp).testTag("reg_email_field"),
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = AcademiaPrimary.copy(alpha = 0.08f),
                         unfocusedContainerColor = Color.White,
@@ -185,7 +186,7 @@ fun RegistrationPage() {
                     shape = RoundedCornerShape(15.dp),
                     // FIXED: was KeyboardType.Email on password field
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    modifier = Modifier.fillMaxWidth().height(60.dp),
+                    modifier = Modifier.fillMaxWidth().height(60.dp).testTag("reg_password_field"),
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = AcademiaPrimary.copy(alpha = 0.08f),
                         unfocusedContainerColor = Color.White,
@@ -218,7 +219,7 @@ fun RegistrationPage() {
                     shape = RoundedCornerShape(15.dp),
                     // FIXED: was KeyboardType.Email on password field
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    modifier = Modifier.fillMaxWidth().height(60.dp),
+                    modifier = Modifier.fillMaxWidth().height(60.dp).testTag("reg_reenter_field"),
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = AcademiaPrimary.copy(alpha = 0.08f),
                         unfocusedContainerColor = Color.White,
@@ -318,7 +319,7 @@ fun RegistrationPage() {
                         containerColor = AcademiaPrimary,
                         contentColor = Color.White
                     ),
-                    modifier = Modifier.fillMaxWidth().height(60.dp),
+                    modifier = Modifier.fillMaxWidth().height(60.dp).testTag("reg_signup_field"),
                     shape = RoundedCornerShape(10.dp)
                 ) {
                     // UI ENHANCEMENT: spinner while loading
